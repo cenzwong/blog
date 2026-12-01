@@ -150,6 +150,12 @@ test('legacy hash links lead to the current article and static pages', async ({p
   await page.goto('./#/post/rolling-toolbox-pinned-workspace');
   await expect(page).toHaveURL(/\/posts\/rolling-toolbox-pinned-workspace\/$/);
   await expect(page.getByRole('heading',{level:1})).toHaveText('Rolling Toolbox, Pinned Workspace');
+  await page.goto('./#/post/bloom-filter-on-pyspark-and-iceberg');
+  await expect(page).toHaveURL(/\/posts\/iceberg-pyspark-bloom-filter-deep-dive\/$/);
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Apache Iceberg & PySpark Bloom Filter Deep Dive');
+  await page.goto('./#/post/pyspark-everything-memory');
+  await expect(page).toHaveURL(/\/posts\/pyspark-executor-memory-tuning\/$/);
+  await expect(page.getByRole('heading',{level:1})).toHaveText('PySpark Executor Memory Tuning');
   await page.goto('./#/about'); await expect(page).toHaveURL(/\/about\/$/);
   await page.goto('./#/search'); await expect(page).toHaveURL(/\/search\/$/);
 });

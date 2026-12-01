@@ -12,3 +12,5 @@ Inventory captured before the Astro migration. Public article routes must remain
 | `content/python-count-if-engineering-matrix.md` | `content/2026/06/python-count-if-engineering-matrix.md` | `/blog/posts/python-count-if-engineering-matrix/` | no | `bc7940fa02ab528d9c3aff6668009597ddb6882e7b6b6fcfbb89f0cf2fe31983` |
 | `content/python-performance-guide.html` | `content/2026/06/python-performance-guide.html` | `/blog/posts/python-performance-guide/` | no | `65555637d92fe50ca4267e56eb920288fcf9258cc8622226b4b2e5a1fedda558` |
 | `content/rolling-toolbox-pinned-workspace.md` | `content/2026/11/rolling-toolbox-pinned-workspace.md` | `/blog/posts/rolling-toolbox-pinned-workspace/` | no | `ef7411475212b85909e550fec56144b68ad9c192ce36ac00960462ebfb934443` |
+
+The renamed Bloom Filter and PySpark memory articles keep the old slugs `bloom-filter-on-pyspark-and-iceberg` and `pyspark-everything-memory` as noindex static aliases. Their current canonical routes remain the ones listed above.

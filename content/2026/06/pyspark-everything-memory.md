@@ -5,6 +5,7 @@ description: "An in-depth architectural guide on how to perfectly tune Spark exe
 date: 2026-06-15
 tags: PySpark, BigData, Architecture, Performance, Memory
 slug: pyspark-executor-memory-tuning
+aliases: [pyspark-everything-memory]
 author: Cenz Wong & Gemini AI
 ---
 

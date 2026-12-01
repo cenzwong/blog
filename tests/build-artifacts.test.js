@@ -36,6 +36,21 @@ test('interactive HTML is isolated and has a searchable static copy', async () =
   assert.match(html, /Bloom Filter/i);
 });
 
+test('renamed migrated articles retain their legacy slugs as canonical aliases', async () => {
+  const base = `${(process.env.VITE_BASE || '/blog/').replace(/\/+$/, '')}/`;
+  const origin = new URL(process.env.SITE_URL || 'https://cenzwong.github.io/blog').origin;
+  const aliases = [
+    ['bloom-filter-on-pyspark-and-iceberg', 'iceberg-pyspark-bloom-filter-deep-dive'],
+    ['pyspark-everything-memory', 'pyspark-executor-memory-tuning'],
+  ];
+  for (const [aliasSlug, canonicalSlug] of aliases) {
+    const html = await readFile(path.join('dist', 'posts', aliasSlug, 'index.html'), 'utf8');
+    assert.match(html, /<meta name="robots" content="noindex"/);
+    assert.ok(html.includes(`<link rel="canonical" href="${origin}${base}posts/${canonicalSlug}/"`), `${aliasSlug} should canonicalize to ${canonicalSlug}`);
+    assert.ok(html.includes(`http-equiv="refresh" content="0; url=${base}posts/${canonicalSlug}/"`), `${aliasSlug} should refresh to ${canonicalSlug}`);
+  }
+});
+
 test('migrated linked diagram renders as an image', async () => {
   const html = await readFile(path.join('dist', 'posts', 'why-you-should-use-functional-programming-for-writing-data-pipeline', 'index.html'), 'utf8');
   assert.match(html, /<img[^>]+src="https:\/\/www\.researchgate\.net\/profile\/Oscar-Pereira-2\/publication\/270448794\/figure\/fig6\/AS:295098651824130@1447368409317\/Word-count-program-flow-executed-with-MapReduce-5\.png"/);
