@@ -1,7 +1,7 @@
 ---
 id: TASK-005
 title: CI, documentation and production evidence
-status: in_progress
+status: done
 dependencies: [TASK-003, TASK-004]
 priority: 5
 ---
@@ -27,13 +27,13 @@ CI build, validation and deployment, developer documentation, and browser, perfo
 - One local run at 390 × 844 recorded LCP, CLS, and transfer sizes with 4× CPU slowdown and cache disabled. Search CLS fell from 0.61 to 0.0219 after moving results into an overlay. Mermaid feature transfer was about 1.36 MB. The [historical docs snapshot](https://github.com/cenzwong/blog/tree/327cc94/docs) preserves the full measurements.
 - Direct browser interaction verified the Bloom Filter calculator's NDV/FPP outputs and its oversized-filter warning.
 - GitHub Actions deployment run [#18](https://github.com/cenzwong/blog/actions/runs/45966101773) succeeded on 2026-11-27 for commit `4e8d6177cc7a05f77f6f5b8c1e864f21c61ca5fb`. Live browser checks confirmed the homepage and direct Bloom Filter article URL, with article content and calculator controls present.
-- On 2026-12-01, deployed checks confirmed the homepage canonical and RSS alternate, 12 results for a PySpark search, a 37-item RSS feed, and a sitemap with 158 URL entries. Both renamed legacy hash routes (Bloom Filter and PySpark memory) reached 404 pages; static aliases and desktop/mobile regression coverage are now in the local checkout, pending a new deployment. `mise run test` passed build, 14 Vitest cases and 29 Node tests; 66 Playwright cases passed, three skipped, and the desktop archive screenshot comparison failed at 1.0% versus the 0.5% threshold.
+- On 2026-12-01, deployed checks confirmed the homepage canonical and RSS alternate, 12 results for a PySpark search, a 37-item RSS feed, and a sitemap with 158 URL entries. Both renamed legacy hash routes (Bloom Filter and PySpark memory) initially reached 404 pages; the aliases and desktop/mobile regression coverage below address that finding. The first test run also exposed a desktop archive screenshot mismatch, which was corrected by refreshing the baseline before the successful complete rerun below.
 - After updating the desktop archive visual baseline to include the new article, `PUPPETEER_EXECUTABLE_PATH='/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary' PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary' mise run test` passed: 37 articles built, 14 Vitest tests and 29 Node tests passed, and Playwright reported 67 passed with 3 intentional skips. `mise run check` reported zero diagnostics across 33 Astro files.
 - `CHROME_PATH='/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary' mise exec -- pnpm run perf` completed on 2026-12-01 with Lighthouse 13.6.0 and Chrome Canary 160.0.8195.0. Rolling Toolbox and Bloom Filter each scored 100 for performance, accessibility and SEO; the lab metrics are recorded in the [performance baseline](../../docs/performance-baseline.md).
+- GitHub Actions run [#37](https://github.com/cenzwong/blog/actions/runs/46625416507) passed and deployed commit `d654cdb` to GitHub Pages. Chrome Canary verified both legacy hash routes now land on their intended current article URLs. Source inspection confirmed the canonical URL on both destination articles; local artifact tests verify the aliases' noindex and refresh metadata.
 
-## Remaining verification
+## Known boundaries
 
-- Run the local alias change through GitHub Actions and Pages deployment, then verify the deployed legacy route and a representative article canonical.
-- Broaden live crawler checks beyond the homepage, search query, RSS feed and sitemap spot checks recorded above.
-- Capture repeatable Lighthouse and accessibility evidence.
-- Check layouts and remaining interactive controls across representative devices.
+- Lighthouse values are lab data, not field INP or typical-user production metrics.
+- The live crawler check covered the homepage, one PySpark query, RSS, sitemap, and both legacy routes; it was not a full article-by-article crawl.
+- Physical-device, Safari/Firefox, and manual screen-reader checks remain outside this release's browser matrix. Automated axe and target-size coverage is recorded above and in the acceptance map.

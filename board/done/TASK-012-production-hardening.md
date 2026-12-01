@@ -1,7 +1,7 @@
 ---
 id: TASK-012
 title: Production hardening
-status: in_progress
+status: done
 dependencies: [TASK-009, TASK-010, TASK-011]
 priority: 12
 ---
@@ -28,6 +28,8 @@ See the [compatibility manifest](../../docs/migration-compatibility.md), [archit
 Compatibility, security, base-path handling and unverified browser behaviour must remain visible.
 
 ## Evidence so far
+Entries below follow discovery order; the final release evidence supersedes earlier notes that workflow or deployment verification was still pending.
+
 - On 2026-11-27, `mise run test` passed 11 Vitest cases, the legacy and compiler checks, and 22 Playwright checks across desktop and mobile Chromium. The checks include axe scans of home, Markdown, static HTML, interactive article and search pages; dark article contrast; responsive overflow; search history; dialog focus; static no-JavaScript content; and the isolated calculator.
 - Local Lighthouse lab measurements of representative standard and interactive articles are recorded in the [performance baseline](../../docs/performance-baseline.md). CI is configured to run browser tests and Lighthouse and upload evidence, but the modified workflow has not yet run on GitHub.
 - Screenshot captures are produced by browser tests, but committed cross-platform visual regression baselines, broader manual accessibility review and deployed production evidence remain open.
@@ -54,3 +56,10 @@ Compatibility, security, base-path handling and unverified browser behaviour mus
 - After updating the desktop archive visual baseline to include the new article, `PUPPETEER_EXECUTABLE_PATH='/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary' PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary' mise run test` passed: the production build emitted 37 articles and 37 Mermaid diagrams in each theme, 14 Vitest tests and 29 Node tests passed, and Playwright reported 67 passed with 3 intentional skips. The mobile archive baseline already matched the current upstream version.
 - A fresh `CHROME_PATH='/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary' mise exec -- pnpm run perf` run on 2026-12-01 measured both representative pages at 100 for performance, accessibility and SEO; the [performance baseline](../../docs/performance-baseline.md) records the Lighthouse 13.6.0 / Chrome Canary 160.0.8195.0 lab metrics.
 - In the Chrome Canary local preview, visually reviewed the Beyond the GPU article and its nine rendered Mermaid diagrams. No visual defects were found.
+- Final release evidence (2026-12-01): GitHub Actions run [#37](https://github.com/cenzwong/blog/actions/runs/46625416507) passed and deployed commit `d654cdb`. Chrome Canary confirmed both deployed legacy hash routes resolve to their current articles; source inspection confirmed the canonical URLs on both destinations. Local artifact and desktop/mobile browser tests cover alias metadata and route behavior. This final deployment supersedes the earlier entries above that said the alias fixes and workflow were still awaiting a release.
+
+## Known boundaries
+
+- The live crawler spot checks covered the homepage, one PySpark search, RSS, sitemap, and both legacy routes; article-by-article crawl coverage is not claimed.
+- Linux visual pixel baselines, physical-device checks, Safari/Firefox coverage, and manual screen-reader checks remain open follow-up scope. Automated accessibility results are not a substitute for those checks.
+- Lighthouse measurements are controlled lab results and do not establish field INP or production-user performance.
