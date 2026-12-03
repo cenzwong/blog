@@ -1,7 +1,7 @@
 ---
 id: TASK-018
 title: Publish the Kubernetes article and shared blog redesign
-status: in-progress
+status: done
 dependencies: []
 priority: 18
 ---
@@ -19,6 +19,5 @@ priority: 18
 - `mise run check` reported 0 errors, 0 warnings and 0 hints.
 - `mise run test` passed: 14 Vitest tests, 31 Node tests, and 67 Playwright tests; 3 browser checks were skipped by their configured scope.
 - Refreshed 20 desktop and mobile visual snapshots after manually reviewing the new presentation.
-
-## Remaining
-- Push to `origin/main`, verify the Pages workflow, and check the canonical URL live.
+- Commit `edffa9e` was pushed to `origin/main`. GitHub Pages workflow run 39 completed successfully, including production checks, performance measurement, artifact upload and deployment.
+- Chrome Canary confirmed the canonical article URL serves the article, catalog, and refreshed dark theme: `https://cenzwong.github.io/blog/posts/kubernetes-from-pods-to-hardware/`.
