@@ -25,3 +25,13 @@ test('interactive adapter embeds local images, scripts and stylesheet assets wit
     await assert.rejects(compileInteractiveHtml('<style>@IMPORT "https://example.com/a.css";</style>',{sourcePath:'content/2026/11/demo.html'},{projectRoot:root,siteCss:''}),/@import is not supported/);
   } finally {await rm(root,{recursive:true,force:true});}
 });
+
+test('interactive adapter can isolate a selected demo region while preserving its styles and scripts', async () => {
+  const source = '<!doctype html><html><head><style>.lab{color:red}</style></head><body><header>Article heading</header><main><h2>Article text</h2><div id="lab" class="lab">Keep this demo</div></main><script>activateScheduler()</script></body></html>';
+  const html = await compileInteractiveHtml(source,{sourcePath:'content/2026/11/demo.html',interactiveRegion:'lab'},{siteCss:''});
+  assert.match(html,/Keep this demo/);
+  assert.match(html,/\.lab\{color:red\}/);
+  assert.match(html,/activateScheduler\(\)/);
+  assert.doesNotMatch(html,/Article heading|Article text/);
+  await assert.rejects(compileInteractiveHtml(source,{sourcePath:'content/2026/11/demo.html',interactiveRegion:'missing'},{siteCss:''}),/interactive region #missing was not found/);
+});

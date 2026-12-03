@@ -82,6 +82,14 @@ test('complete HTML imports only body content, discarding document wrappers and 
   assert.doesNotMatch(result.html, /Hidden head title|<html|<head|<body|<style/);
 });
 
+test('interactive regions are kept in the iframe and omitted from the static article copy', async () => {
+  const result = await compileArticle('<section><h2>Scheduler</h2><p>Readers can still follow the explanation.</p><div class="diagram flow">Static diagram</div><div id="lab"><h3>Live controls</h3></div></section>', {...meta, format:'html', interactive:true, interactiveRegion:'lab'});
+  assert.match(result.html, /Readers can still follow the explanation/);
+  assert.match(result.html, /class="diagram flow">Static diagram/);
+  assert.doesNotMatch(result.html, /Live controls/);
+  assert.deepEqual(result.headings.map(heading => heading.text), ['Scheduler']);
+});
+
 test('currency pairs stay literal while inline mathematical expressions still render', async () => {
   const result = await compileArticle('Prices are $10 and $20; the bound is $O(n)$.', meta);
   assert.match(result.html, /Prices are \$10 and \$20/);

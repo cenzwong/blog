@@ -33,17 +33,17 @@ const structured = JSON.stringify({'@context':'https://schema.org','@type':'Blog
       <div class="tag-list">{data.tags.map((tag: string) => <a href={tagRoute(tag)} data-pagefind-filter="tag">{tag}</a>)}</div>
     </header>
     {compiled.cover && <img class="article-cover" src={compiled.cover} alt=""/>}
+    {compiled.headings.some((heading: any) => heading.depth <= 3) && <nav class="article-catalog" aria-label="Article contents" data-pagefind-ignore>
+      <h2>In this article</h2>
+      <ol>{compiled.headings.filter((heading: any) => heading.depth <= 3).map((heading: any) => <li class:list={{nested: heading.depth === 3}}><a href={`#${heading.id}`}>{heading.text}</a></li>)}</ol>
+    </nav>}
     <div class="article-layout">
       <div class="prose" itemprop="articleBody" set:html={compiled.html}/>
-      <aside class="toc" aria-label="On this page" data-pagefind-ignore>
-        {compiled.headings.length > 0 && <>
-          <div class="toc-desktop"><h2>On this page</h2><ol>{compiled.headings.filter((h: any) => h.depth <= 3).map((h: any) => <li class:list={{nested: h.depth === 3}}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol></div>
-          <details class="toc-mobile"><summary>On this page</summary><ol>{compiled.headings.filter((h: any) => h.depth <= 3).map((h: any) => <li class:list={{nested: h.depth === 3}}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol></details>
-        </>}
+    </div>
+    <aside class="article-tools" data-pagefind-ignore>
         <p><a href={`https://github.com/cenzwong/blog/blob/main/${data.sourcePath}`}>View source</a></p>
         <p><a href={`mailto:?subject=${encodeURIComponent(data.title)}&body=${encodeURIComponent(canonical.href)}`}>Share by email</a></p>
-      </aside>
-    </div>
+    </aside>
     {data.interactive && <section class="demo" data-pagefind-ignore><h2>Interactive demonstration</h2><p>The demonstration runs in an isolated frame. The article text above remains available without it.</p><iframe title={`${data.title} interactive demonstration`} sandbox="allow-scripts" loading="lazy" src={route(`demos/${post.id}.html`)}></iframe></section>}
     {seriesName && series.length > 1 && <nav class="related" aria-label={`${seriesName} series`} data-pagefind-ignore><h2>Series: <a href={seriesRoute(seriesName)}>{seriesName}</a></h2><ol>{series.map((p: any) => <li><a href={postRoute(p.id)} aria-current={p.id === post.id ? 'page' : undefined}>{p.data.title}</a></li>)}</ol></nav>}
     {related.length > 0 && <aside class="related" data-pagefind-ignore><h2>Related articles</h2><ul>{related.map(({post: p}: any) => <li><a href={postRoute(p.id)}>{p.data.title}</a></li>)}</ul></aside>}

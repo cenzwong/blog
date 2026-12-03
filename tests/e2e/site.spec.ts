@@ -109,13 +109,14 @@ test('dark article theme passes automated accessibility checks', async ({page}) 
   expect(accessibility.violations).toEqual([]);
 });
 
-test('mobile table of contents is collapsed and can be opened without JavaScript', async ({browser}, info) => {
+test('article catalog stays above the article without JavaScript on mobile', async ({browser}, info) => {
   test.skip(info.project.name !== 'mobile', 'Mobile layout only');
   const context = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   const page = await context.newPage(); await page.goto(paths.article);
-  const toc = page.locator('.toc-mobile'); await expect(toc).not.toHaveAttribute('open');
-  await toc.locator('summary').click(); await expect(toc).toHaveAttribute('open');
-  await expect(toc.locator('a').first()).toBeVisible(); await context.close();
+  const catalog = page.getByRole('navigation',{name:'Article contents'});
+  await expect(catalog).toBeVisible(); await expect(catalog.locator('a').first()).toBeVisible();
+  expect(await catalog.evaluate(node => Boolean(node.compareDocumentPosition(document.querySelector('.prose')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await context.close();
 });
 
 test('copy control places source code on the clipboard', async ({page, context}) => {
@@ -162,9 +163,9 @@ test('legacy hash links lead to the current article and static pages', async ({p
 
 test('article contents links navigate to a matching heading', async ({page}, info) => {
   await page.goto(paths.article);
-  const toc = info.project.name === 'mobile' ? page.locator('.toc-mobile') : page.locator('.toc-desktop');
-  if (info.project.name === 'mobile') await toc.locator('summary').click();
-  const first = toc.locator('a[href^="#"]').first();
+  const catalog = page.locator('.article-catalog');
+  await expect(catalog).toBeVisible();
+  const first = catalog.locator('a[href^="#"]').first();
   const target = await first.getAttribute('href'); await first.click();
   expect(new URL(page.url()).hash).toBe(target);
   await expect(page.locator(`[id="${target!.slice(1)}"]`)).toBeVisible();

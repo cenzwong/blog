@@ -1,6 +1,6 @@
 {
-  "light": {"background":"rgb(250, 251, 251)","text":"rgb(24, 40, 43)","accent":"rgb(0, 123, 136)"},
-  "dark": {"background":"rgb(17, 27, 30)","text":"rgb(228, 238, 237)","accent":"rgb(94, 215, 223)"},
-  "desktop": {"articleLayout":"grid","mobileToc":"none","desktopToc":"block"},
-  "mobile": {"articleLayout":"flex","mobileToc":"block","desktopToc":"none"}
+  "light": {"background":"rgb(250, 249, 246)","text":"rgb(32, 42, 53)","accent":"rgb(36, 93, 156)"},
+  "dark": {"background":"rgb(17, 25, 35)","text":"rgb(230, 237, 245)","accent":"rgb(139, 185, 240)"},
+  "desktop": {"articleLayout":"block","articleCatalog":"block"},
+  "mobile": {"articleLayout":"block","articleCatalog":"block"}
 }

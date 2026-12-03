@@ -26,5 +26,7 @@ describe('article metadata', () => {
     expect(articleSchema.safeParse({...base,aliases:['../escape']}).success).toBe(false);
     expect(articleSchema.safeParse({...base,interactive:true}).success).toBe(false);
     expect(articleSchema.safeParse({...base,interactive:true,format:'html'}).success).toBe(true);
+    expect(articleSchema.safeParse({...base,interactiveRegion:'demo'}).success).toBe(false);
+    expect(articleSchema.safeParse({...base,interactive:true,format:'html',interactiveRegion:'demo'}).success).toBe(true);
   });
 });

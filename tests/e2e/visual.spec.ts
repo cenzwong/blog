@@ -15,14 +15,13 @@ for (const theme of ['light','dark'] as const) {
         background:body.backgroundColor, text:body.color,
         accent:getComputedStyle(document.querySelector('.article-header .eyebrow a')!).color,
         articleLayout:getComputedStyle(document.querySelector('.article-layout')!).display,
-        mobileToc:getComputedStyle(document.querySelector('.toc-mobile')!).display,
-        desktopToc:getComputedStyle(document.querySelector('.toc-desktop')!).display,
+        articleCatalog:getComputedStyle(document.querySelector('.article-catalog')!).display,
         headingWidth:heading.width, shellWidth:bounds.width, shellLeft:bounds.left,
         documentWidth:document.documentElement.scrollWidth, viewportWidth:innerWidth,
       };
     });
     expect({background:result.background,text:result.text,accent:result.accent}).toEqual(contract[theme]);
-    expect({articleLayout:result.articleLayout,mobileToc:result.mobileToc,desktopToc:result.desktopToc}).toEqual(contract[info.project.name as 'desktop'|'mobile']);
+    expect({articleLayout:result.articleLayout,articleCatalog:result.articleCatalog}).toEqual(contract[info.project.name as 'desktop'|'mobile']);
     expect(result.headingWidth).toBeGreaterThan(0);
     expect(result.headingWidth).toBeLessThanOrEqual(result.shellWidth + 1);
     expect(result.shellLeft).toBeGreaterThan(0);

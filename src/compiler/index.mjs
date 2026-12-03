@@ -21,6 +21,7 @@ const schema = {
   tagNames: [...defaultSchema.tagNames, 'aside', 'figure', 'figcaption'],
   attributes: {
     ...defaultSchema.attributes,
+    '*': [...(defaultSchema.attributes?.['*'] ?? []), ['className', 'eyebrow', 'kicker', 'deck', 'meta', 'small', 'diagram', 'flow', 'step', 'highlight', 'arrow', 'stack', 'layer', 'podrow', 'note', 'tablewrap', 'sim', 'controls', 'control', 'nodesettings', 'metrics', 'metric', 'node', 'offline', 'nodehead', 'status', 'bad', 'barrow', 'bar', 'actual', 'pods', 'pod', 'legend', 'swatch', 'free', 'result', 'trace', 'ref', 'refs']],
     code: [...(defaultSchema.attributes?.code ?? []), ['className', /^language-[\w-]+$/, 'math-inline', 'math-display'], 'dataRunnable', 'dataTitle'],
     span: [...(defaultSchema.attributes?.span ?? []), ['className', 'math-inline', 'math-display']],
     aside: [['className', 'callout-note', 'callout-tip', 'callout-warning']],
@@ -103,6 +104,19 @@ function extractBody() {
     const html = tree.children.find(node => node.type === 'element' && node.tagName === 'html');
     const body = html?.children.find(node => node.type === 'element' && node.tagName === 'body');
     tree.children = body?.children ?? [];
+  };
+}
+function omitInteractiveRegion(metadata) {
+  return tree => {
+    if (!metadata.interactiveRegion) return;
+    let found = false;
+    visit(tree, 'element', (node, index, parent) => {
+      if (node.properties.id !== metadata.interactiveRegion || !parent || index === undefined) return;
+      found = true;
+      parent.children.splice(index, 1);
+      return index;
+    });
+    if (!found) throw new Error(`${metadata.sourcePath}: interactive region #${metadata.interactiveRegion} was not found`);
   };
 }
 function stripActive(metadata) {
@@ -286,7 +300,7 @@ export async function compileArticle(source, metadata, options = {}) {
   let pipeline = unified();
   if (metadata.format === 'md') pipeline = pipeline.use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkDirective).use(callouts).use(preserveCurrency).use(codeMetadata).use(remarkRehype);
   else pipeline = pipeline.use(rehypeParse).use(extractBody);
-  pipeline = pipeline.use(stripActive, metadata).use(rehypeSanitize, schema).use(captions).use(normalize, metadata).use(rehypeSlug).use(normalizeIds, result).use(resolveReferences, metadata, options, result).use(collect, result).use(headingLinks).use(diagrams, options).use(highlight, result).use(rehypeKatex);
+  pipeline = pipeline.use(omitInteractiveRegion, metadata).use(stripActive, metadata).use(rehypeSanitize, schema).use(captions).use(normalize, metadata).use(rehypeSlug).use(normalizeIds, result).use(resolveReferences, metadata, options, result).use(collect, result).use(headingLinks).use(diagrams, options).use(highlight, result).use(rehypeKatex);
   if (metadata.format === 'html') pipeline = pipeline.use(htmlMath, result);
   const file = await pipeline.use(rehypeStringify).process(source);
   result.html = String(file);

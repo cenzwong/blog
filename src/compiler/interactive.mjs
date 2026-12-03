@@ -56,6 +56,20 @@ export async function compileInteractiveHtml(source, metadata, options = {}) {
   const tree = unified().use(rehypeParse).parse(source);
   const html = tree.children.find(node => node.type === 'element' && node.tagName === 'html');
   const head = html.children.find(node => node.type === 'element' && node.tagName === 'head');
+  const body = html.children.find(node => node.type === 'element' && node.tagName === 'body');
+  if (metadata.interactiveRegion) {
+    function findRegion(node) {
+      if (node.type === 'element' && node.properties.id === metadata.interactiveRegion) return node;
+      for (const child of node.children ?? []) {
+        const match = findRegion(child);
+        if (match) return match;
+      }
+    }
+    const region = body && findRegion(body);
+    if (!region) throw new Error(`${metadata.sourcePath}: interactive region #${metadata.interactiveRegion} was not found`);
+    const scripts = body.children.filter(node => node.type === 'element' && node.tagName === 'script');
+    body.children = [region, ...scripts];
+  }
   const nodes = []; visit(tree, 'element', (node,index,parent) => {nodes.push({node,index,parent});});
   for (const {node,index,parent} of nodes) {
     if (typeof node.properties.style === 'string') {
