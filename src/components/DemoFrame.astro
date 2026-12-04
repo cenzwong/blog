@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { route, postRoute } from '../lib/routes';
+
+interface Props {
+  post: CollectionEntry<'articles'>;
+  mode?: 'article' | 'viewer';
+}
+
+const {post, mode = 'article'} = Astro.props;
+const inViewer = mode === 'viewer';
+---
+<div class:list={['demo-frame', {'demo-frame-viewer': inViewer}]}>
+  <div class="demo-controls" data-pagefind-ignore>
+    <button type="button" data-demo-fullscreen aria-pressed="false" hidden>Full screen</button>
+    {inViewer
+      ? <a href={postRoute(post.id)}>Back to article</a>
+      : <a href={route(`demos/${post.id}/`)} target="_blank" rel="noopener">Open in a separate tab</a>}
+  </div>
+  <p class="demo-status sr-only" role="status" aria-live="polite" data-demo-status></p>
+  <iframe
+    title={`${post.data.title} interactive demonstration`}
+    sandbox="allow-scripts"
+    loading={inViewer ? 'eager' : 'lazy'}
+    src={route(`demos/${post.id}.html`)}
+  />
+</div>

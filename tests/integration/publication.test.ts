@@ -43,6 +43,11 @@ test('isolated production build publishes only allowed fixtures and preserves ro
     const demo = await readFile(path.join(out,'posts/fixture-demo/index.html'),'utf8');
     expect(demo).toContain('sandbox="allow-scripts"'); expect(demo).toContain('Static fixture text.');
     expect(demo).not.toContain("document.body.dataset.ran='yes'");
+    expect(demo).toContain('/blog/demos/fixture-demo/');
+    const viewer = await readFile(path.join(out,'demos/fixture-demo/index.html'),'utf8');
+    expect(viewer).toContain('noindex,follow');
+    expect(viewer).toContain('sandbox="allow-scripts"');
+    expect(viewer).toContain('src="/blog/demos/fixture-demo.html"');
     const frame = await readFile(path.join(out,'demos/fixture-demo.html'),'utf8');
     expect(frame).toContain('data:image/png;base64,');
     expect(frame).toContain("document.body.dataset.ran='yes'");

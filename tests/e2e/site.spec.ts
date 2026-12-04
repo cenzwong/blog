@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const paths = {home:'./', article:'./posts/rolling-toolbox-pinned-workspace/', search:'./search/', interactive:'./posts/iceberg-pyspark-bloom-filter-deep-dive/'};
+const paths = {home:'./', article:'./posts/rolling-toolbox-pinned-workspace/', search:'./search/', interactive:'./posts/iceberg-pyspark-bloom-filter-deep-dive/', kubernetes:'./posts/kubernetes-from-pods-to-hardware/'};
 test('unknown routes show a useful 404 and return to the homepage', async ({page, baseURL}) => {
   const response = await page.goto('./this-page-does-not-exist/');
   expect(response?.status()).toBe(404);
@@ -246,4 +246,29 @@ test('interactive frame cannot access the parent, storage or network', async ({p
     return {parentBlocked,storageBlocked,networkBlocked};
   });
   expect(result).toEqual({parentBlocked:true,storageBlocked:true,networkBlocked:true});
+});
+
+test('interactive demonstration opens in a separate sandboxed page and supports full screen', async ({page}, info) => {
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.goto(paths.kubernetes);
+  const opener = page.getByRole('link', {name:'Open in a separate tab'});
+  await expect(opener).toHaveAttribute('target', '_blank');
+  const [viewer] = await Promise.all([page.waitForEvent('popup'), opener.click()]);
+  await expect(viewer).toHaveURL(/\/demos\/kubernetes-from-pods-to-hardware\/$/);
+  await expect(viewer.getByRole('heading', {level:1})).toHaveText('Kubernetes, from Pods to Physical Hardware');
+  const iframe = viewer.locator('.demo-frame iframe');
+  await expect(iframe).toHaveAttribute('sandbox', 'allow-scripts');
+  await expect(viewer.getByRole('link', {name:'Back to article'})).toBeVisible();
+  const fullScreen = viewer.getByRole('button', {name:'Full screen'});
+  await expect(fullScreen).toBeVisible();
+  if (info.project.name !== 'mobile') {
+    await fullScreen.click();
+    await expect.poll(() => viewer.evaluate(() => document.fullscreenElement?.classList.contains('demo-frame'))).toBe(true);
+    const exit = viewer.getByRole('button', {name:'Exit full screen'});
+    await expect(exit).toBeVisible();
+    await viewer.screenshot({path:info.outputPath('interactive-demo-fullscreen.png')});
+    await exit.click();
+    await expect.poll(() => viewer.evaluate(() => document.fullscreenElement)).toBeNull();
+  }
+  await viewer.close();
 });

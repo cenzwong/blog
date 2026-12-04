@@ -42,6 +42,28 @@ const socialImage = new URL(image, Astro.site);
   dialog?.addEventListener('keydown', event => {if (event.key === 'Escape') {event.preventDefault(); dialog.close();}});
   document.addEventListener('keydown', event => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); show(); } });
   button?.addEventListener('click', () => { const current = document.documentElement.dataset.theme || 'system'; const next = current === 'system' ? 'light' : current === 'light' ? 'dark' : 'system'; if (next === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next; try { if (next === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', next); } catch {} update(); });
+  for (const control of document.querySelectorAll<HTMLButtonElement>('[data-demo-fullscreen]')) {
+    const container = control.closest<HTMLElement>('.demo-frame');
+    const frame = container?.querySelector<HTMLIFrameElement>('iframe');
+    const status = container?.querySelector<HTMLElement>('[data-demo-status]');
+    if (!container || !frame || !document.fullscreenEnabled || typeof container.requestFullscreen !== 'function') continue;
+    const sync = () => {
+      const active = document.fullscreenElement === container;
+      control.textContent = active ? 'Exit full screen' : 'Full screen';
+      control.setAttribute('aria-pressed', String(active));
+      if (status) status.textContent = '';
+    };
+    control.hidden = false;
+    control.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement === container) await document.exitFullscreen();
+        else await container.requestFullscreen();
+      } catch {
+        if (status) status.textContent = 'Full-screen mode could not be started. The demo remains available in this page.';
+      }
+    });
+    document.addEventListener('fullscreenchange', sync);
+  }
 </script>
 <script is:inline define:vars={{ base: route() }}>const hash = location.hash; if (hash.startsWith('#/')) { const item = hash.slice(2); if (item.startsWith('post/')) location.replace(base + 'posts/' + encodeURIComponent(item.slice(5)) + '/'); else if (item === 'search' || item === 'about') location.replace(base + item + '/'); }</script>
 </body></html>

@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import DemoFrame from '../../../components/DemoFrame.astro';
+import { publishedArticles } from '../../../lib/articles';
+import { postRoute } from '../../../lib/routes';
+
+export async function getStaticPaths() {
+  return (await publishedArticles())
+    .filter(post => post.data.interactive && post.data.format === 'html')
+    .map(post => ({params:{slug:post.id}, props:{post}}));
+}
+
+const {post} = Astro.props;
+---
+<Base
+  title={`Interactive demonstration: ${post.data.title}`}
+  description={`Standalone interactive demonstration for ${post.data.title}.`}
+  canonicalPath={`demos/${post.id}/`}
+  noindex={true}
+>
+  <section class="demo-viewer" data-pagefind-ignore>
+    <p class="eyebrow">Standalone demonstration</p>
+    <h1>{post.data.title}</h1>
+    <p class="demo-viewer-description">This tool runs in an isolated frame. Its controls and data stay in your browser.</p>
+    <DemoFrame post={post} mode="viewer" />
+    <p class="demo-viewer-source"><a href={postRoute(post.id)}>Return to the article</a></p>
+  </section>
+</Base>
